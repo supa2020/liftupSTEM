@@ -1,0 +1,4 @@
+# Put class brochures and other downloadable PDFs in this folder.
+# Example: save "fall-robotics-class.pdf" here, then add it to src/data/site.json:
+#   { "title": "Fall Robotics Class", "description": "Dates and sign-up info.", "href": "/brochures/fall-robotics-class.pdf" }
+# See CONTENT_GUIDE.md for full steps.

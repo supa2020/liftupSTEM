@@ -1,0 +1,23 @@
+[
+  {
+    "id": "ai-robotics",
+    "label": "AI & Robotics",
+    "color": "#113746",
+    "icon": "bot",
+    "description": "Smart assistants, self-driving cars and factory robots are already part of daily life. We explain how they work in everyday words, so anyone can understand and ask good questions about them."
+  },
+  {
+    "id": "health-biomed",
+    "label": "Health & Bio-Med",
+    "color": "#2F7D3E",
+    "icon": "heart-pulse",
+    "description": "From reading a nutrition label to understanding how vaccines train the body, health science affects every family. We make these topics clear and approachable, for learning only and never as medical advice."
+  },
+  {
+    "id": "community-outreach",
+    "label": "Community Outreach",
+    "color": "#8A5A12",
+    "icon": "users",
+    "description": "Science grows when people share it with each other. We bring simple, hands-on STEM moments to families, neighbors and groups who may not have easy access to them."
+  }
+]
