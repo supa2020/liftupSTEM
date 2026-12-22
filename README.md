@@ -117,3 +117,22 @@ proxy.ts        Request layer that sets security headers
   `@prisma/client` / `prisma` entries in `package.json` if you want a leaner repo.
 - Images are configured with `images: { unoptimized: true }`, so no image
   optimization server is required on any host.
+
+## Deploying to Vercel (important)
+
+This project is built on React 19 + Next.js 16. Two settings are required so
+Vercel's `npm` install and build succeed (they are already applied in this bundle):
+
+1. **`.npmrc`** at the repo root contains `legacy-peer-deps=true`. Some UI
+   packages still declare a React 18 peer dependency; this lets npm install
+   cleanly with React 19.
+2. **`package.json` `overrides`** pin `motion-dom`/`motion-utils` to the versions
+   `framer-motion` needs. Without this, npm installs newer, incompatible versions
+   and the build fails with `export activeAnimations was not found`.
+
+The `prisma/` folder and the `@prisma/client` / `prisma` / `@auth/prisma-adapter`
+dependencies were removed because the site has no database at runtime; leaving the
+Prisma client in place makes the Vercel install step fail.
+
+No special Vercel settings are needed: Framework = Next.js, Build = `next build`,
+Install = default. Just push this repo and deploy.
