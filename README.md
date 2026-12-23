@@ -53,7 +53,8 @@ Vercel is made by the creators of Next.js, so this needs no configuration.
 1. Go to https://vercel.com/new and "Import" your GitHub repo.
 2. Framework preset is auto-detected as **Next.js**. Leave build settings default
    (Build command `next build`, output handled automatically).
-3. (Optional) Add an environment variable `NEXTAUTH_URL` = your production URL.
+3. (Optional) Add an environment variable `NEXT_PUBLIC_SITE_URL` = your production URL
+   (used for the sitemap, robots.txt and social share links).
 4. Click **Deploy**.
 
 Every push to `main` then redeploys automatically. Custom domains are added under
@@ -61,41 +62,41 @@ Project -> Settings -> Domains.
 
 ---
 
-## 3. Deploy to Cloudflare Pages
+## 3. Deploy to Cloudflare (static assets, no server)
 
-Next.js apps with server rendering run on Cloudflare via the official adapter
-`@cloudflare/next-on-pages` (Cloudflare's edge runtime).
+The site is content only, so on Cloudflare it is deployed as plain static files.
+`next build` with `NEXT_OUTPUT_MODE=export` writes the whole site into `out/`, and
+the committed `wrangler.jsonc` tells Cloudflare to serve that folder directly.
+Because `wrangler.jsonc` is present, Cloudflare does NOT run the OpenNext adapter
+(the OpenNext path is what caused the earlier `WORKER_SELF_REFERENCE` error).
+Vercel ignores `wrangler.jsonc` and `NEXT_OUTPUT_MODE`, so the same repo keeps
+building normally there.
 
-### Option A - Cloudflare dashboard (Git integration)
+1. Cloudflare dashboard: **Workers & Pages -> Create -> Import a repository**, then
+   pick this repo. (The project name must match the `name` in `wrangler.jsonc`,
+   which is `liftupstem` - rename either side so they match.)
+2. Build settings:
+   - **Framework preset:** None / No framework
+   - **Build command:** `npm run build`
+   - **Deploy command:** `npx wrangler deploy` (the default)
+3. Environment variables (Production, and Preview if you use it):
+   - `NEXT_OUTPUT_MODE` = `export`  (required - without it `out/` is not created)
+   - `NODE_VERSION` = `20`
+   - `NEXT_PUBLIC_SITE_URL` = `https://<your-project>.workers.dev` (or your custom domain)
+   - `NEXT_PUBLIC_GA_MEASUREMENT_ID` = your `G-...` id (optional, Google Analytics)
+   - `NEXT_PUBLIC_CF_BEACON_TOKEN` = your token (optional, Cloudflare Web Analytics)
+4. **Save and Deploy.** Custom domains go under the project's **Settings -> Domains**.
 
-1. Install the adapter and add a build script (already runnable with the commands
-   below; commit these changes):
-   ```bash
-   npm install -D @cloudflare/next-on-pages
-   ```
-   Add to `package.json` scripts:
-   ```json
-   "pages:build": "npx @cloudflare/next-on-pages"
-   ```
-2. In the Cloudflare dashboard: **Workers & Pages -> Create -> Pages -> Connect to Git**.
-3. Pick your repo and set:
-   - **Build command:** `npx @cloudflare/next-on-pages`
-   - **Build output directory:** `.vercel/output/static`
-   - **Environment variable:** `NODE_VERSION` = `20` (and optionally `NEXTAUTH_URL`).
-4. Deploy. Add custom domains under the Pages project's **Custom domains** tab.
+Security headers for Cloudflare live in `public/_headers` (for Vercel they live in
+`vercel.json`). `NEXT_PUBLIC_*` values are baked in at build time, so after changing
+one, trigger a new deployment.
 
-### Option B - Wrangler CLI
+Wrangler CLI alternative:
 
 ```bash
-npm install -D @cloudflare/next-on-pages wrangler
-npx @cloudflare/next-on-pages
-npx wrangler pages deploy .vercel/output/static
+NEXT_OUTPUT_MODE=export NEXT_PUBLIC_SITE_URL=https://<your-project>.workers.dev npm run build
+npx wrangler deploy
 ```
-
-> Note: Cloudflare Pages runs code on the **edge runtime**. This site uses only a
-> lightweight request layer (`proxy.ts`) that sets security headers, which is edge
-> compatible. If you later add Node-only server code, mark those routes
-> `export const runtime = 'edge'` or host them on Vercel instead.
 
 ---
 
@@ -106,15 +107,13 @@ app/            Pages and routes (App Router)
 components/     UI + site components
 lib/            Content loader and helpers
 src/data/       Site content (categories, programs, learn items) as JSON
-public/         Static assets (logo, images, icons)
-proxy.ts        Request layer that sets security headers
+public/         Static assets (logo, images, icons, _headers for Cloudflare)
+vercel.json     Security headers for Vercel
+wrangler.jsonc  Cloudflare static-assets deploy config (serves ./out)
 ```
 
 ## Notes
 
-- `prisma/` and the Prisma dependencies are vestigial (the site does not use a
-  database). You may delete `prisma/`, `scripts/safe-seed.ts`, and the
-  `@prisma/client` / `prisma` entries in `package.json` if you want a leaner repo.
 - Images are configured with `images: { unoptimized: true }`, so no image
   optimization server is required on any host.
 

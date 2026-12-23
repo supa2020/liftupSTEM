@@ -7,7 +7,7 @@ import { SiteFooter } from '@/components/site/site-footer'
 import { CustomCursor } from '@/components/site/custom-cursor'
 import { SiteAnalytics } from '@/components/site/site-analytics'
 
-export const dynamic = 'force-dynamic'
+import { SITE_URL } from '@/lib/site-url'
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-sans' })
 const grotesk = Space_Grotesk({ subsets: ['latin'], variable: '--font-display' })
@@ -15,7 +15,7 @@ const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono' })
 
 export async function generateMetadata() {
   return {
-    metadataBase: new URL(process.env.NEXTAUTH_URL ?? 'http://localhost:3000'),
+    metadataBase: new URL(SITE_URL),
     title: { default: 'LiftUp STEM: Curiosity can create change', template: '%s · LiftUp STEM' },
     description: 'Youth-led STEM that turns curiosity about science, technology and health into confidence and real-world problem solving. AI & Robotics, Health & Bio-Med, and Community Outreach.',
     icons: { icon: '/favicon.svg', shortcut: '/favicon.svg', apple: '/icon-192.png' },

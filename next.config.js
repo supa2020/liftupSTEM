@@ -3,10 +3,11 @@ const path = require('path');
 
 const nextConfig = {
   distDir: process.env.NEXT_DIST_DIR || '.next',
-  output: process.env.NEXT_OUTPUT_MODE,
+  // Set NEXT_OUTPUT_MODE=export (Cloudflare Pages) to emit plain static files into /out.
+  output: process.env.NEXT_OUTPUT_MODE || undefined,
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
-  outputFileTracingRoot: process.env.NEXT_OUTPUT_MODE ? path.join(__dirname, '../') : __dirname,
+  outputFileTracingRoot: __dirname,
   typescript: {
     ignoreBuildErrors: true,
   },

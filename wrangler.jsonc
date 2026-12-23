@@ -1,0 +1,12 @@
+{
+  // Deploys the site to Cloudflare as a static-asset Worker (no OpenNext, no server).
+  // The ./out folder is produced by `next build` when NEXT_OUTPUT_MODE=export is set.
+  // Having this file in the repo stops Cloudflare from auto-running the OpenNext adapter.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "liftupstem",
+  "compatibility_date": "2026-12-17",
+  "assets": {
+    "directory": "./out",
+    "not_found_handling": "404-page"
+  }
+}

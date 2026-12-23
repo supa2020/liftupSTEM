@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, LayoutGrid } from 'lucide-react'
 import { CategoryIcon, StatusBadge } from '@/components/site/badges'
@@ -32,8 +32,16 @@ function LearnCard({ item }: { item: LearnItem }) {
   )
 }
 
-export function LearnExplorer({ initialCategory }: { initialCategory: string }) {
-  const [active, setActive] = useState<string>(initialCategory ?? 'all')
+const VALID = ['all', 'ai-robotics', 'health-biomed', 'community-outreach']
+
+export function LearnExplorer() {
+  const [active, setActive] = useState<string>('all')
+
+  // Read ?category= in the browser so the page can be served as a static file.
+  useEffect(() => {
+    const c = new URLSearchParams(window.location.search).get('category') ?? ''
+    if (VALID.includes(c)) setActive(c)
+  }, [])
 
   const choose = (id: string) => {
     setActive(id)

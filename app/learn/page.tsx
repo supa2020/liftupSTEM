@@ -8,15 +8,11 @@ import { LearnExplorer } from './_components/learn-explorer'
 
 export const metadata: Metadata = { title: 'Learn | LiftUp STEM', description: 'Clear, student-written explainers on AI & Robotics, Health & Bio-Med, and Community Outreach.' }
 
-const VALID = ['all', 'ai-robotics', 'health-biomed', 'community-outreach']
-
-export default async function LearnPage({ searchParams }: { searchParams: Promise<{ category?: string }> }) {
-  const sp = await searchParams
-  const initial = VALID.includes(sp?.category ?? '') ? (sp?.category as string) : 'all'
+export default function LearnPage() {
   return (
     <>
       <PageHeader eyebrow="Learn" title="Big ideas, explained simply" intro="Short, friendly explainers written by students. No background needed, just bring your questions." />
-      <LearnExplorer initialCategory={initial} />
+      <LearnExplorer />
 
       <section className="bg-white/60" aria-labelledby="lab-notes">
         <div className="mx-auto max-w-[1200px] px-5 py-20 md:px-8">
